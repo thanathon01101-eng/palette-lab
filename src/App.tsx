@@ -12,10 +12,13 @@ function randomHex(): string {
 }
 
 function App() {
+  const color = randomHex()
+
   return (
     <main>
       <h1 className="text-3xl font-bold">Palette Lab</h1>
-      <p>{randomHex()}</p>
+      <div className="h-32 w-32 rounded-xl" style={{ backgroundColor: color }}></div>
+      <p>{color}</p>
     </main>
   )
 }
