@@ -84,6 +84,39 @@ function randomPalette(): Color[] {
   return colors
 }
 
+function channelToLinear(value: number): number {
+  const c = value / 255
+  return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+}
+
+function luminance(hex: string): number {
+  const r = parseInt(hex.slice(1, 3), 16)
+  const g = parseInt(hex.slice(3, 5), 16)
+  const b = parseInt(hex.slice(5, 7), 16)
+  return 0.2126 * channelToLinear(r) + 0.7152 * channelToLinear(g) + 0.0722 * channelToLinear(b)
+}
+
+function contrastRatio(hex1: string, hex2: string): number {
+  const l1 = luminance(hex1)
+  const l2 = luminance(hex2)
+  const lighter = Math.max(l1, l2)
+  const darker = Math.min(l1, l2)
+  return (lighter + 0.05) / (darker + 0.05)
+}
+
+function getTextColor(hex: string): string {
+  const withWhite = contrastRatio(hex, "#ffffff")
+  const withBlack = contrastRatio(hex, "#000000")
+  return withWhite >= withBlack ? "#ffffff" : "#000000"
+}
+
+function wcagLevel(ratio: number): string {
+  if (ratio >= 7) return "AAA"
+  if (ratio >= 4.5) return "AA"
+  if (ratio >= 3) return "AA Large"
+  return "Fail"
+}
+
 function App() {
   const [colors, setColors] = useState(randomPalette())
 
@@ -114,8 +147,15 @@ function App() {
       <div className="mt-6 flex gap-4">
         {colors.map((color, index) => (
           <div key={index} className="flex flex-col items-center gap-2">
-            <div className="h-32 w-32 rounded-xl" style={{ backgroundColor: color.hex }}></div>
-            <p className="font-mono">{color.hex}</p>
+                        <div
+              className="flex h-32 w-32 flex-col items-center justify-end justify-center rounded-xl p-3"
+              style={{ backgroundColor: color.hex, color: getTextColor(color.hex) }}
+            >
+              <p className="font-mono">{color.hex}</p>
+                            <p className="text-xs">
+                {contrastRatio(color.hex, getTextColor(color.hex)).toFixed(2)}:1 · {wcagLevel(contrastRatio(color.hex, getTextColor(color.hex)))}
+              </p>
+            </div>
             <button
               onClick={() => toggleLock(index)}
               className="rounded-lg border px-3 py-1"
