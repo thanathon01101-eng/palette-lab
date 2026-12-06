@@ -52,5 +52,5 @@ function App() {
       <p className="mt-6 text-gray-500">กด Spacebar เพื่อสุ่มสีใหม่</p>
     </main>
   )
-
+}
 export default App
