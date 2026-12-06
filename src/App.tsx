@@ -1,3 +1,5 @@
+import { useState, useEffect } from "react"
+
 function randomChannel(): string {
   const r = Math.floor(Math.random() * 256)
   const hex = r.toString(16)
@@ -12,7 +14,19 @@ function randomHex(): string {
 }
 
 function App() {
-  const color = randomHex()
+  const [color, setColor] = useState(randomHex())
+
+  useEffect(() => {
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.code === "Space") {
+        event.preventDefault()
+        setColor(randomHex())
+      }
+    }
+
+    window.addEventListener("keydown", handleKeyDown)
+    return () => window.removeEventListener("keydown", handleKeyDown)
+  }, [])
 
   return (
     <main>
